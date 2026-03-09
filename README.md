@@ -41,6 +41,14 @@ Arnab Maji
 # License
 This project is licensed under the MIT License
 
+# Privacy
+Coin Hopper does not require account registration and does not operate a backend service for gameplay data.
+
+If a player chooses to use the optional tip feature, the app may open a compatible Solana wallet application on the device to complete the transaction. Wallet connection, authorization, and payment confirmation are handled by the external wallet application, not by this repository. No wallet private keys, seed phrases, or payment credentials are collected or stored by this project.
+
+# Copyright
+Original game code was created by Arnab Maji. This repository contains subsequent modifications, Android packaging changes, UI changes, and wallet tip integration for Coin Hopper. Unless otherwise noted, the source code in this repository is distributed under the MIT License. Third-party libraries, SDKs, and wallet applications remain the property of their respective owners and are subject to their own licenses and terms.
+
 # Screenshots
 <img src="/screenshots/Screenshot_1.png" width="30%" />
 <img src="/screenshots/Screenshot_2.png" width="30%" />
