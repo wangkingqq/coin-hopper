@@ -18,6 +18,7 @@ public class CoinMan extends ApplicationAdapter {
 	private static final float TIP_BUTTON_WIDTH_RATIO = 0.66f;
 	private static final float TIP_BUTTON_HEIGHT_RATIO = 0.1f;
 	private static final float TIP_BUTTON_BOTTOM_MARGIN_RATIO = 0.18f;
+	private static final String CONNECT_BUTTON_TEXT = "Connect Wallet";
 	private static final String TIP_BUTTON_TEXT = "Tip Author 0.1 SOL";
 
 	private GameSate gameSate;
@@ -35,6 +36,7 @@ public class CoinMan extends ApplicationAdapter {
 	private int screenWidth;
 	private Rectangle tipButtonBounds;
 	private String tipStatusMessage = "";
+	private String connectStatusMessage = "";
 
 	private Man man;
 	private CoinMaker coinMaker;
@@ -80,8 +82,12 @@ public class CoinMan extends ApplicationAdapter {
 			float buttonY = screenHeight * TIP_BUTTON_BOTTOM_MARGIN_RATIO;
 			tipButtonBounds = new Rectangle(buttonX, buttonY, buttonWidth, buttonHeight);
 
-			createNewGame(); // create new instance of the game
-		}
+				if (tipHandler != null && !tipHandler.isWalletConnected()) {
+					gameSate = GameSate.CONNECT_WALLET;
+				} else {
+					createNewGame(); // create new instance of the game
+				}
+			}
 
 	@Override
 	public void render () {
@@ -89,10 +95,33 @@ public class CoinMan extends ApplicationAdapter {
 
 		batch.draw(backgroundTexture, 0, 0, screenWidth, screenHeight); // draw background image to the screen
 
-			if (gameSate.equals(GameSate.GAME_OVER)){
-				drawMan(man.getGameOverTexture()); // draw game over texture for man
-				displayScoreBoard(); // display final score board
-				drawTipButton();
+				if (gameSate.equals(GameSate.CONNECT_WALLET)) {
+					if (tipHandler == null || tipHandler.isWalletConnected()) {
+						createNewGame();
+						batch.end();
+						return;
+					}
+
+					drawConnectWalletScreen();
+
+					if (Gdx.input.justTouched()) {
+						float touchX = Gdx.input.getX();
+						float touchY = screenHeight - Gdx.input.getY();
+
+						if (tipButtonBounds.contains(touchX, touchY)) {
+							connectStatusMessage = "Open your wallet, then return to start.";
+							tipHandler.onWalletConnectRequested();
+						}
+					}
+
+					batch.end();
+					return;
+				}
+
+				if (gameSate.equals(GameSate.GAME_OVER)){
+					drawMan(man.getGameOverTexture()); // draw game over texture for man
+					displayScoreBoard(); // display final score board
+					drawTipButton();
 
 				if (Gdx.input.justTouched()) {
 					float touchX = Gdx.input.getX();
@@ -144,6 +173,24 @@ public class CoinMan extends ApplicationAdapter {
 	}
 
 	private void drawTipButton() {
+		drawActionButton(TIP_BUTTON_TEXT, tipStatusMessage);
+	}
+
+	private void drawConnectWalletScreen() {
+		glyphLayout.setText(scoreBitmap, "Connect wallet to start");
+		float titleX = (screenWidth - glyphLayout.width) / 2.0f;
+		float titleY = tipButtonBounds.y + tipButtonBounds.height + 130.0f;
+		scoreBitmap.draw(batch, glyphLayout, titleX, titleY);
+
+		glyphLayout.setText(tipStatusBitmap, "Gameplay stays locked until a wallet is connected.");
+		float subtitleX = (screenWidth - glyphLayout.width) / 2.0f;
+		float subtitleY = titleY - 48.0f;
+		tipStatusBitmap.draw(batch, glyphLayout, subtitleX, subtitleY);
+
+		drawActionButton(CONNECT_BUTTON_TEXT, connectStatusMessage);
+	}
+
+	private void drawActionButton(String buttonText, String statusMessage) {
 		batch.setColor(0f, 0f, 0f, 0.72f);
 		batch.draw(backgroundTexture, tipButtonBounds.x, tipButtonBounds.y, tipButtonBounds.width, tipButtonBounds.height);
 		batch.setColor(Color.WHITE);
@@ -153,13 +200,13 @@ public class CoinMan extends ApplicationAdapter {
 		batch.draw(backgroundTexture, tipButtonBounds.x, tipButtonBounds.y, border, tipButtonBounds.height);
 		batch.draw(backgroundTexture, tipButtonBounds.x + tipButtonBounds.width - border, tipButtonBounds.y, border, tipButtonBounds.height);
 
-		glyphLayout.setText(tipButtonBitmap, TIP_BUTTON_TEXT);
+		glyphLayout.setText(tipButtonBitmap, buttonText);
 		float labelX = tipButtonBounds.x + (tipButtonBounds.width - glyphLayout.width) / 2.0f;
 		float labelY = tipButtonBounds.y + (tipButtonBounds.height + glyphLayout.height) / 2.0f;
 		tipButtonBitmap.draw(batch, glyphLayout, labelX, labelY);
 
-		if (!tipStatusMessage.isEmpty()) {
-			glyphLayout.setText(tipStatusBitmap, tipStatusMessage);
+		if (!statusMessage.isEmpty()) {
+			glyphLayout.setText(tipStatusBitmap, statusMessage);
 			float statusX = (screenWidth - glyphLayout.width) / 2.0f;
 			float statusY = tipButtonBounds.y + tipButtonBounds.height + 45.0f;
 			tipStatusBitmap.draw(batch, glyphLayout, statusX, statusY);
@@ -178,6 +225,7 @@ public class CoinMan extends ApplicationAdapter {
 		scoreBoard = new ScoreBoard(); // create scoreboard to track scores
 		gameSate = GameSate.RUNNING; // initial game state
 		tipStatusMessage = "";
+		connectStatusMessage = "";
 	}
 
 	private void checkForCollision(MovingObjectMaker movingObjectMaker){
@@ -248,6 +296,6 @@ public class CoinMan extends ApplicationAdapter {
 		objectMaker.removeUnnecessaryObjects();
 	}
 
-	private enum GameSate { RUNNING, GAME_OVER}
+	private enum GameSate { CONNECT_WALLET, RUNNING, GAME_OVER}
 
 }
